@@ -47,17 +47,14 @@
     color: var(--color-ink);
   }
 
-  /* hero-to-paper wipe: --hero-fade (0→1) is driven by scroll progress
-     through the section in motion.ts; the black band shrinks and the
-     transition line climbs as the hero scrolls past, instead of sitting
-     at a fixed spot in the document */
+  /* hero-to-paper wipe: the hero itself stays solid black; this spacer
+     between the hero and the page body is where the wipe happens. it's a
+     plain gradient across the spacer's own height — void at the very top
+     (seamless with the hero above) fading to paper at the very bottom
+     (seamless with the section below) — so scrolling through it reveals
+     the wipe naturally, with no hard edge at either seam */
   [data-hero-fade] {
-    background-image: linear-gradient(
-      to bottom,
-      var(--color-void) 0%,
-      var(--color-void) calc(85% - (var(--hero-fade, 0) * 45%)),
-      var(--color-paper) calc(100% - (var(--hero-fade, 0) * 15%))
-    );
+    background-image: linear-gradient(to bottom, var(--color-void), var(--color-paper));
   }
 
   /* film grain — subtle on white, kept mostly for the hero's black band */

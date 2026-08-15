@@ -22,7 +22,6 @@ async function init() {
   heroIntro()
   scrollReveals()
   glassShine()
-  heroFade()
 }
 
 // inertia scrolling driven by GSAP's ticker so Lenis and ScrollTrigger never
@@ -38,15 +37,22 @@ function smoothScroll() {
   document.documentElement.classList.remove('scroll-smooth')
 
   // anchor links glide; the offset stands in for scroll-margin, which only
-  // native jumps respect
-  document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((link) => {
-    link.addEventListener('click', (e) => {
-      const target = document.querySelector<HTMLElement>(link.hash)
-      if (!target) return
-      e.preventDefault()
-      lenis.scrollTo(target, { offset: -100 })
+  // native jumps respect. links that also carry a path (e.g. `/#projects`
+  // from a different page) only glide when that path is the current page —
+  // otherwise the browser needs to navigate there first
+  document
+    .querySelectorAll<HTMLAnchorElement>('a[href*="#"]')
+    .forEach((link) => {
+      if (!link.hash) return
+      if (link.pathname !== window.location.pathname) return
+
+      link.addEventListener('click', (e) => {
+        const target = document.querySelector<HTMLElement>(link.hash)
+        if (!target) return
+        e.preventDefault()
+        lenis.scrollTo(target, { offset: -100 })
+      })
     })
-  })
 }
 
 function heroIntro() {
@@ -125,20 +131,5 @@ function glassShine() {
             onUpdate: (self) => setShine(self.progress),
           },
     )
-  })
-}
-
-// black-to-white wipe: --hero-fade (0→1) tracks scroll progress through the
-// hero, eased with a scrub lag so it reads as an animated transition rather
-// than a value that's simply pinned to scroll position
-function heroFade() {
-  const el = document.querySelector<HTMLElement>('[data-hero-fade]')
-  if (!el) return
-  ScrollTrigger.create({
-    trigger: el,
-    start: 'top top',
-    end: 'bottom top',
-    scrub: 0.4,
-    onUpdate: (self) => el.style.setProperty('--hero-fade', String(self.progress)),
   })
 }
