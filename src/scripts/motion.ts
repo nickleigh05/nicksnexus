@@ -21,10 +21,8 @@ async function init() {
 
   heroIntro()
   scrollReveals()
-  cardTilt()
   glassShine()
-  headlineShine()
-  magneticButtons()
+  heroFade()
 }
 
 // inertia scrolling driven by GSAP's ticker so Lenis and ScrollTrigger never
@@ -67,35 +65,29 @@ function heroIntro() {
     0.1,
   )
 
-  const headline = document.querySelector('[data-hero="headline"]')
-  if (headline) {
-    let firstRun = true
-    SplitText.create(headline, {
-      type: 'lines',
-      mask: 'lines',
-      autoSplit: true,
-      onSplit(self) {
-        gsap.set(headline, { autoAlpha: 1 })
-        const lines = gsap.from(self.lines, {
-          yPercent: 110,
-          duration: 0.9,
-          stagger: 0.08,
-          delay: firstRun ? 0.25 : 0,
-        })
-        // re-splits (resize, late font swaps) must not replay the entrance
-        if (!firstRun) lines.progress(1)
-        firstRun = false
-        return lines
-      },
+  document
+    .querySelectorAll<HTMLElement>('[data-hero="headline"], [data-hero="subheadline"]')
+    .forEach((el, i) => {
+      let firstRun = true
+      SplitText.create(el, {
+        type: 'lines',
+        mask: 'lines',
+        autoSplit: true,
+        onSplit(self) {
+          gsap.set(el, { autoAlpha: 1 })
+          const lines = gsap.from(self.lines, {
+            yPercent: 110,
+            duration: 0.9,
+            stagger: 0.08,
+            delay: firstRun ? 0.3 + i * 0.35 : 0,
+          })
+          // re-splits (resize, late font swaps) must not replay the entrance
+          if (!firstRun) lines.progress(1)
+          firstRun = false
+          return lines
+        },
+      })
     })
-  }
-
-  tl.fromTo(
-    ['[data-hero="intro"]', '[data-hero="links"]'],
-    { autoAlpha: 0, y: 20 },
-    { autoAlpha: 1, y: 0, stagger: 0.12 },
-    0.55,
-  )
 }
 
 function scrollReveals() {
@@ -136,62 +128,17 @@ function glassShine() {
   })
 }
 
-// the signature interaction: buttons lean toward the cursor and ease back,
-// kept to a few pixels so it reads as physical weight, not a gimmick
-function magneticButtons() {
-  if (!window.matchMedia('(pointer: fine)').matches) return
-
-  document.querySelectorAll<HTMLElement>('[data-magnetic]').forEach((el) => {
-    const x = gsap.quickTo(el, 'x', { duration: 0.45, ease: 'power3.out' })
-    const y = gsap.quickTo(el, 'y', { duration: 0.45, ease: 'power3.out' })
-
-    el.addEventListener('pointermove', (e) => {
-      const r = el.getBoundingClientRect()
-      x(((e.clientX - (r.left + r.width / 2)) / r.width) * 12)
-      y(((e.clientY - (r.top + r.height / 2)) / r.height) * 10)
-    })
-    el.addEventListener('pointerleave', () => {
-      x(0)
-      y(0)
-    })
-  })
-}
-
-// sweeps a pure-white glint across the hero headline as the section scrolls
-// past; the CSS gradient does the visual work, this just drives --shine (0→1)
-function headlineShine() {
-  const el = document.querySelector<HTMLElement>('[data-text-shine]')
+// black-to-white wipe: --hero-fade (0→1) tracks scroll progress through the
+// hero, eased with a scrub lag so it reads as an animated transition rather
+// than a value that's simply pinned to scroll position
+function heroFade() {
+  const el = document.querySelector<HTMLElement>('[data-hero-fade]')
   if (!el) return
-  const section = el.closest('section') ?? el
   ScrollTrigger.create({
-    trigger: section,
+    trigger: el,
     start: 'top top',
     end: 'bottom top',
-    onUpdate: (self) => el.style.setProperty('--shine', String(self.progress)),
-  })
-}
-
-// glass cards lean toward the pointer and swell while held; CSS keeps hover
-// glow, GSAP owns transforms so the two never fight over the same property
-function cardTilt() {
-  if (!window.matchMedia('(pointer: fine)').matches) return
-
-  document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((card) => {
-    gsap.set(card, { transformPerspective: 700 })
-    const rotX = gsap.quickTo(card, 'rotationX', { duration: 0.5, ease: 'power3.out' })
-    const rotY = gsap.quickTo(card, 'rotationY', { duration: 0.5, ease: 'power3.out' })
-    const scale = gsap.quickTo(card, 'scale', { duration: 0.45, ease: 'power3.out' })
-
-    card.addEventListener('pointerenter', () => scale(1.03))
-    card.addEventListener('pointermove', (e) => {
-      const r = card.getBoundingClientRect()
-      rotY(((e.clientX - r.left) / r.width - 0.5) * 10)
-      rotX(((e.clientY - r.top) / r.height - 0.5) * -10)
-    })
-    card.addEventListener('pointerleave', () => {
-      rotX(0)
-      rotY(0)
-      scale(1)
-    })
+    scrub: 0.4,
+    onUpdate: (self) => el.style.setProperty('--hero-fade', String(self.progress)),
   })
 }

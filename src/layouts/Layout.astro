@@ -20,7 +20,7 @@ const year = new Date().getFullYear()
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0b0b0f" />
+    <meta name="theme-color" content="#ffffff" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
@@ -34,7 +34,7 @@ const year = new Date().getFullYear()
       </style>
     </noscript>
   </head>
-  <body class="bg-void font-sans text-ink antialiased">
+  <body class="bg-paper font-sans text-ink antialiased">
     <div class="grain" aria-hidden="true"></div>
 
     <!-- UI overlay — inert by default; interactive elements opt back in with
@@ -42,19 +42,46 @@ const year = new Date().getFullYear()
     <div class="pointer-events-none relative z-10">
       <header class="fixed inset-x-0 top-0 z-20 px-4" data-hero="frame">
         <nav
-          class="glass pointer-events-auto mx-auto mt-4 flex max-w-5xl items-center justify-between rounded-full px-6 py-3"
+          class="glass pointer-events-auto mx-auto mt-4 flex max-w-5xl items-center justify-between rounded-full px-6 py-3 text-ink"
         >
-          <a
-            href={`${base}/`}
-            class="font-display text-lg font-bold tracking-tight transition-colors duration-(--dur-micro) hover:text-accent-bright"
-          >
-            nicholas leigh<span class="text-neon">.</span>
-          </a>
+          <div class="flex items-center gap-6">
+            <a
+              href={`${base}/`}
+              class="font-display text-lg font-bold tracking-tight transition-opacity duration-(--dur-micro) hover:opacity-60"
+            >
+              nicholas leigh<span class="text-ink-soft">.</span>
+            </a>
+
+            <div class="relative" data-menu>
+              <button type="button" class="pointer-events-auto link-ink text-sm" data-menu-trigger>
+                contact me
+              </button>
+              <div
+                class="glass-bright pointer-events-auto absolute top-full left-0 mt-3 flex hidden w-56 flex-col overflow-hidden rounded-2xl p-1.5"
+                data-menu-panel
+              >
+                <a
+                  href="mailto:nickleigh05@icloud.com"
+                  class="rounded-xl px-3.5 py-2.5 text-left font-sans text-sm text-ink transition-colors duration-(--dur-micro) hover:bg-black/5"
+                >
+                  email me
+                </a>
+                <button
+                  type="button"
+                  class="rounded-xl px-3.5 py-2.5 text-left font-sans text-sm text-ink transition-colors duration-(--dur-micro) hover:bg-black/5"
+                  data-copy-email
+                >
+                  <span data-copy-label>copy email address</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
           <!-- every link jumps straight to its destination; on small screens
-               only projects + socials fit, and socials covers the rest -->
+               only projects + resume fit -->
           <div class="flex items-center gap-4 text-sm sm:gap-6">
+            <a href={`${base}/about`} class="hidden link-ink sm:inline">about</a>
             <a href="#projects" class="link-ink">projects</a>
-            <a href="#email" class="hidden link-ink sm:inline">email</a>
             <a
               href="https://www.linkedin.com/in/-nicholas-leigh"
               target="_blank"
@@ -71,10 +98,32 @@ const year = new Date().getFullYear()
             >
               github
             </a>
-            <a href="#socials" class="link-ink">socials</a>
-            <a href={`${base}/resume.pdf`} target="_blank" class="hidden link-ink sm:inline">
-              resume
-            </a>
+
+            <div class="relative" data-menu>
+              <button type="button" class="pointer-events-auto link-ink" data-menu-trigger>
+                resume
+              </button>
+              <div
+                class="glass-bright pointer-events-auto absolute top-full right-0 mt-3 flex hidden w-56 flex-col overflow-hidden rounded-2xl p-1.5"
+                data-menu-panel
+              >
+                <a
+                  href={`${base}/resume.pdf`}
+                  target="_blank"
+                  rel="noopener"
+                  class="rounded-xl px-3.5 py-2.5 text-left font-sans text-sm text-ink transition-colors duration-(--dur-micro) hover:bg-black/5"
+                >
+                  preview resume
+                </a>
+                <a
+                  href={`${base}/resume.pdf`}
+                  download="Nicholas-Leigh-Resume.pdf"
+                  class="rounded-xl px-3.5 py-2.5 text-left font-sans text-sm text-ink transition-colors duration-(--dur-micro) hover:bg-black/5"
+                >
+                  download resume
+                </a>
+              </div>
+            </div>
           </div>
         </nav>
       </header>
@@ -89,14 +138,39 @@ const year = new Date().getFullYear()
         >
           <div>
             <p class="font-display text-lg font-bold tracking-tight">
-              nicholas leigh<span class="text-neon">.</span>
+              nicholas leigh<span class="text-ink-soft">.</span>
             </p>
             <p class="mt-1 text-sm text-ink-soft">
-              cs student building things in the arizona valley.
+              Wayland errors are my nightmare, i just enjoy my config files
             </p>
           </div>
           <div class="pointer-events-auto flex flex-wrap items-center gap-5 text-sm">
-            <a href="mailto:nickleigh05@icloud.com" class="link-ink">email</a>
+            <a href={`${base}/about`} class="link-ink">about</a>
+
+            <div class="relative" data-menu>
+              <button type="button" class="pointer-events-auto link-ink" data-menu-trigger>
+                contact me
+              </button>
+              <div
+                class="glass-bright pointer-events-auto absolute bottom-full left-0 mb-3 flex hidden w-56 flex-col overflow-hidden rounded-2xl p-1.5"
+                data-menu-panel
+              >
+                <a
+                  href="mailto:nickleigh05@icloud.com"
+                  class="rounded-xl px-3.5 py-2.5 text-left font-sans text-sm text-ink transition-colors duration-(--dur-micro) hover:bg-black/5"
+                >
+                  email me
+                </a>
+                <button
+                  type="button"
+                  class="rounded-xl px-3.5 py-2.5 text-left font-sans text-sm text-ink transition-colors duration-(--dur-micro) hover:bg-black/5"
+                  data-copy-email
+                >
+                  <span data-copy-label>copy email address</span>
+                </button>
+              </div>
+            </div>
+
             <a
               href="https://www.linkedin.com/in/-nicholas-leigh"
               target="_blank"
@@ -113,7 +187,32 @@ const year = new Date().getFullYear()
             >
               github
             </a>
-            <a href={`${base}/resume.pdf`} target="_blank" class="link-ink">resume</a>
+
+            <div class="relative" data-menu>
+              <button type="button" class="pointer-events-auto link-ink" data-menu-trigger>
+                resume
+              </button>
+              <div
+                class="glass-bright pointer-events-auto absolute right-0 bottom-full mb-3 flex hidden w-56 flex-col overflow-hidden rounded-2xl p-1.5"
+                data-menu-panel
+              >
+                <a
+                  href={`${base}/resume.pdf`}
+                  target="_blank"
+                  rel="noopener"
+                  class="rounded-xl px-3.5 py-2.5 text-left font-sans text-sm text-ink transition-colors duration-(--dur-micro) hover:bg-black/5"
+                >
+                  preview resume
+                </a>
+                <a
+                  href={`${base}/resume.pdf`}
+                  download="Nicholas-Leigh-Resume.pdf"
+                  class="rounded-xl px-3.5 py-2.5 text-left font-sans text-sm text-ink transition-colors duration-(--dur-micro) hover:bg-black/5"
+                >
+                  download resume
+                </a>
+              </div>
+            </div>
           </div>
         </div>
         <div
@@ -131,6 +230,41 @@ const year = new Date().getFullYear()
 
     <script>
       import '../scripts/motion'
+
+      const menus = Array.from(document.querySelectorAll<HTMLElement>('[data-menu]'))
+
+      const closePanel = (menu: HTMLElement) =>
+        menu.querySelector('[data-menu-panel]')?.classList.add('hidden')
+
+      menus.forEach((menu) => {
+        const trigger = menu.querySelector('[data-menu-trigger]')
+        const panel = menu.querySelector('[data-menu-panel]')
+
+        trigger?.addEventListener('click', (e) => {
+          e.stopPropagation()
+          menus.filter((m) => m !== menu).forEach(closePanel)
+          panel?.classList.toggle('hidden')
+        })
+      })
+
+      document.addEventListener('click', (e) => {
+        menus.forEach((menu) => {
+          if (!menu.contains(e.target as Node)) closePanel(menu)
+        })
+      })
+
+      document.querySelectorAll('[data-copy-email]').forEach((copyBtn) => {
+        const copyLabel = copyBtn.querySelector('[data-copy-label]')
+        copyBtn.addEventListener('click', async () => {
+          await navigator.clipboard.writeText('nickleigh05@icloud.com')
+          if (copyLabel) {
+            copyLabel.textContent = 'copied!'
+            setTimeout(() => {
+              copyLabel.textContent = 'copy email address'
+            }, 1500)
+          }
+        })
+      })
     </script>
   </body>
 </html>

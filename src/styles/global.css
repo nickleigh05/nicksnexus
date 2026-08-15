@@ -4,16 +4,21 @@
 @import '@fontsource/jetbrains-mono';
 
 @theme {
-  /* near-black with a slight violet tint — pure #000 reads flat under glass */
-  --color-void: #0b0b0f;
-  --color-ink: #ffffff;
-  --color-ink-soft: #94a3b8;
-  --color-hairline: color-mix(in oklab, #ffffff 10%, transparent);
+  /* hero-only near-black; the rest of the page lives on paper */
+  --color-void: #05050a;
+  --color-paper: #ffffff;
 
-  /* violet accent family — single interactive accent, three luminance stops */
-  --color-accent: #7c3aed;
-  --color-accent-bright: #a855f7;
-  --color-accent-glow: #c084fc;
+  /* monochrome ink — default text is near-black on paper; the hero
+     section overrides to white locally since it sits on --color-void */
+  --color-ink: #0b0b0f;
+  --color-ink-soft: #52525b;
+  --color-hairline: color-mix(in oklab, #0b0b0f 12%, transparent);
+
+  /* neutral "accent" family — no color, just luminance steps, used for
+     kickers, focus rings, and hover states */
+  --color-accent: #18181b;
+  --color-accent-bright: #3f3f46;
+  --color-accent-glow: #71717a;
 
   --font-display: 'Space Grotesk Variable', system-ui, sans-serif;
   --font-sans: 'Inter Variable', system-ui, sans-serif;
@@ -28,52 +33,43 @@
 
 @layer base {
   ::selection {
-    background-color: var(--color-accent);
-    color: var(--color-ink);
+    background-color: var(--color-ink);
+    color: var(--color-paper);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-ink);
     outline-offset: 3px;
   }
 
   body {
-    /* Raycast-style gradient blobs — doubles as the no-JS / no-WebGL fallback */
-    background-color: var(--color-void);
-    background-image:
-      radial-gradient(ellipse 70% 55% at -5% 5%, rgb(124 58 237 / 0.28), transparent 65%),
-      radial-gradient(ellipse 45% 40% at 105% 10%, rgb(168 85 247 / 0.16), transparent 60%),
-      radial-gradient(ellipse 40% 35% at 55% 105%, rgb(124 58 237 / 0.1), transparent 55%);
-    background-attachment: fixed;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
   }
 
-  /* film grain over everything — keeps the dark surface from banding */
+  /* hero-to-paper wipe: --hero-fade (0→1) is driven by scroll progress
+     through the section in motion.ts; the black band shrinks and the
+     transition line climbs as the hero scrolls past, instead of sitting
+     at a fixed spot in the document */
+  [data-hero-fade] {
+    background-image: linear-gradient(
+      to bottom,
+      var(--color-void) 0%,
+      var(--color-void) calc(85% - (var(--hero-fade, 0) * 45%)),
+      var(--color-paper) calc(100% - (var(--hero-fade, 0) * 15%))
+    );
+  }
+
+  /* film grain — subtle on white, kept mostly for the hero's black band */
   .grain {
     position: fixed;
     inset: 0;
     z-index: 50;
     pointer-events: none;
-    opacity: 0.04;
+    opacity: 0.025;
     mix-blend-mode: overlay;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     background-size: 180px 180px;
-  }
-
-  /* hero headline: slightly cool-white base so the sweeping pure-white streak
-     reads as a reflection; --shine (0→1) is driven by scroll in motion.ts */
-  [data-text-shine] {
-    background-image: linear-gradient(
-      100deg,
-      rgb(222 222 238),
-      rgb(222 222 238) calc(var(--shine, 0) * 130% - 30%),
-      rgb(255 255 255) calc(var(--shine, 0) * 130% - 10%),
-      rgb(255 255 255) calc(var(--shine, 0) * 130% + 10%),
-      rgb(222 222 238) calc(var(--shine, 0) * 130% + 30%),
-      rgb(222 222 238)
-    );
-    background-clip: text;
-    -webkit-background-clip: text;
-    color: transparent;
   }
 
   /* no-motion-first: elements start visible; motion script hides + reveals
@@ -96,36 +92,15 @@
   }
 }
 
-/* gradient text — violet → purple → orchid */
-@utility text-neon {
-  background-image: linear-gradient(
-    100deg,
-    var(--color-accent),
-    var(--color-accent-bright) 50%,
-    var(--color-accent-glow)
-  );
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-}
-
-/* glass surface: barely-there fill + deep blur so the background glows through;
-   --shine (0–1) slides a reflection streak set by motion.ts */
+/* frosted card, tuned to sit on white paper regardless of what's behind it
+   (the nav floats over both the black hero and the white page below) */
 @utility glass {
   position: relative;
-  background-color: rgb(255 255 255 / 0.01);
-  background-image: linear-gradient(
-    160deg,
-    rgb(255 255 255 / 0.06),
-    rgb(255 255 255 / 0.02) 45%,
-    rgb(11 11 15 / 0.35)
-  );
-  backdrop-filter: blur(40px) saturate(1.3);
-  -webkit-backdrop-filter: blur(40px) saturate(1.3);
-  border: 1px solid rgb(255 255 255 / 0.12);
-  box-shadow:
-    0 25px 50px -12px rgb(0 0 0 / 0.6),
-    inset 0 1px 0 rgb(255 255 255 / 0.1);
+  background-color: rgb(255 255 255 / 0.7);
+  backdrop-filter: blur(20px) saturate(1.1);
+  -webkit-backdrop-filter: blur(20px) saturate(1.1);
+  border: 1px solid var(--color-hairline);
+  box-shadow: 0 8px 30px -8px rgb(0 0 0 / 0.12);
 
   &::after {
     content: '';
@@ -136,8 +111,7 @@
     background-image: linear-gradient(
       115deg,
       transparent 38%,
-      rgb(255 255 255 / 0.1) 48%,
-      rgb(255 255 255 / 0.03) 54%,
+      rgb(0 0 0 / 0.04) 48%,
       transparent 64%
     );
     background-size: 300% 100%;
@@ -149,19 +123,11 @@
 
 @utility glass-bright {
   position: relative;
-  background-color: rgb(255 255 255 / 0.015);
-  background-image: linear-gradient(
-    160deg,
-    rgb(255 255 255 / 0.09),
-    rgb(255 255 255 / 0.025) 45%,
-    rgb(11 11 15 / 0.38)
-  );
-  backdrop-filter: blur(40px) saturate(1.3);
-  -webkit-backdrop-filter: blur(40px) saturate(1.3);
-  border: 1px solid rgb(255 255 255 / 0.18);
-  box-shadow:
-    0 25px 50px -12px rgb(0 0 0 / 0.6),
-    inset 0 1px 0 rgb(255 255 255 / 0.14);
+  background-color: rgb(255 255 255 / 0.92);
+  backdrop-filter: blur(20px) saturate(1.1);
+  -webkit-backdrop-filter: blur(20px) saturate(1.1);
+  border: 1px solid var(--color-hairline);
+  box-shadow: 0 12px 34px -10px rgb(0 0 0 / 0.14);
 
   &::after {
     content: '';
@@ -172,8 +138,7 @@
     background-image: linear-gradient(
       115deg,
       transparent 38%,
-      rgb(255 255 255 / 0.14) 48%,
-      rgb(255 255 255 / 0.04) 54%,
+      rgb(0 0 0 / 0.05) 48%,
       transparent 64%
     );
     background-size: 300% 100%;
@@ -183,82 +148,26 @@
   }
 }
 
-/* hero primary CTA: dark pill whose border ignites left → right; two blurred
-   ring pseudos bloom the glow outside the pill */
+/* solid dark pill CTA */
 @utility btn-ember {
-  position: relative;
-  isolation: isolate;
   display: inline-block;
   border-radius: 9999px;
   padding: 0.875rem 2rem;
   font-family: var(--font-display);
   font-weight: 600;
-  color: var(--color-ink);
-  border: 1px solid transparent;
-  background:
-    linear-gradient(rgb(11 11 15 / 0.65), rgb(11 11 15 / 0.65)) padding-box,
-    linear-gradient(
-        103.7deg,
-        rgb(124 58 237 / 0) 38%,
-        rgb(124 58 237 / 0.12) 68%,
-        var(--color-accent-bright) 85%,
-        var(--color-accent-glow) 92%
-      )
-      border-box;
-  transition: transform var(--dur-ui) var(--ease-out-expo);
-
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    border-radius: inherit;
-    pointer-events: none;
-    border: solid transparent;
-    background-origin: border-box;
-    background-clip: border-box;
-    -webkit-mask:
-      linear-gradient(#000 0 0) padding-box,
-      linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask:
-      linear-gradient(#000 0 0) padding-box,
-      linear-gradient(#000 0 0);
-    mask-composite: exclude;
-    opacity: 0.8;
-    transition: opacity var(--dur-ui) var(--ease-out-expo);
-  }
-
-  &::before {
-    inset: -2px;
-    border-width: 2px;
-    background-image: linear-gradient(
-      103.7deg,
-      rgb(124 58 237 / 0) 30%,
-      rgb(168 85 247 / 0.25) 70%,
-      var(--color-accent-bright) 93%
-    );
-    filter: blur(7px);
-  }
-
-  &::after {
-    inset: -3px;
-    border-width: 3px;
-    background-image: linear-gradient(103.7deg, rgb(124 58 237 / 0.2) 46%, var(--color-accent) 98%);
-    filter: blur(15px);
-  }
+  color: var(--color-paper);
+  background-color: var(--color-ink);
+  transition:
+    transform var(--dur-ui) var(--ease-out-expo),
+    opacity var(--dur-ui) var(--ease-out-expo);
 
   &:hover {
     transform: translateY(-2px);
-  }
-
-  &:hover::before,
-  &:hover::after {
-    opacity: 1;
+    opacity: 0.85;
   }
 }
 
-/* secondary CTA: glass pill that lights its border on hover */
+/* secondary CTA: bordered pill, fills in on hover */
 @utility btn-glass {
   display: inline-block;
   border-radius: 9999px;
@@ -266,25 +175,21 @@
   font-family: var(--font-display);
   font-weight: 600;
   color: var(--color-ink);
-  background-color: rgb(255 255 255 / 0.06);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgb(255 255 255 / 0.14);
+  background-color: transparent;
+  border: 1px solid var(--color-hairline);
   transition:
     border-color var(--dur-ui) var(--ease-out-expo),
     background-color var(--dur-ui) var(--ease-out-expo),
-    box-shadow var(--dur-ui) var(--ease-out-expo),
     transform var(--dur-ui) var(--ease-out-expo);
 
   &:hover {
-    border-color: rgb(124 58 237 / 0.6);
-    background-color: rgb(255 255 255 / 0.09);
-    box-shadow: 0 0 28px rgb(124 58 237 / 0.3);
+    border-color: var(--color-ink);
+    background-color: color-mix(in oklab, var(--color-ink) 6%, transparent);
     transform: translateY(-2px);
   }
 }
 
-/* toolbox chips: small glass pills */
+/* toolbox chips: small bordered pills */
 @utility chip {
   display: inline-block;
   border-radius: 9999px;
@@ -292,53 +197,37 @@
   font-family: var(--font-mono);
   font-size: 0.8125rem;
   color: var(--color-ink-soft);
-  background-color: rgb(255 255 255 / 0.04);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgb(255 255 255 / 0.1);
+  background-color: transparent;
+  border: 1px solid var(--color-hairline);
   transition:
     border-color var(--dur-ui) var(--ease-out-expo),
     color var(--dur-ui) var(--ease-out-expo),
     background-color var(--dur-ui) var(--ease-out-expo);
 
   &:hover {
-    border-color: color-mix(in oklab, var(--color-accent) 60%, transparent);
+    border-color: var(--color-ink);
     color: var(--color-ink);
-    background-color: rgb(255 255 255 / 0.08);
+    background-color: color-mix(in oklab, var(--color-ink) 5%, transparent);
   }
 }
 
-/* inline text links: white at rest; on hover the underline sweeps in and
-   the text turns violet — the text-shadow "bold" avoids layout shift */
+/* inline text links: inherit the surrounding color (white in the hero,
+   ink on paper) so the same class works on either background; underline
+   sweeps in and opacity dips on hover instead of a color swap */
 @utility link-ink {
-  color: var(--color-ink);
+  color: currentColor;
   text-decoration: none;
   padding-bottom: 2px;
-  background-image:
-    linear-gradient(var(--color-accent-bright), var(--color-accent-bright)),
-    linear-gradient(
-      color-mix(in oklab, var(--color-accent-bright) 35%, transparent),
-      color-mix(in oklab, var(--color-accent-bright) 35%, transparent)
-    );
+  background-image: linear-gradient(currentColor, currentColor);
   background-repeat: no-repeat;
-  background-position:
-    0 100%,
-    0 100%;
-  background-size:
-    0% 1.5px,
-    100% 1.5px;
+  background-position: 0 100%;
+  background-size: 0% 1.5px;
   transition:
     background-size var(--dur-ui) var(--ease-out-expo),
-    color var(--dur-micro) ease,
-    text-shadow var(--dur-micro) ease;
+    opacity var(--dur-micro) ease;
 
   &:hover {
-    color: var(--color-accent-bright);
-    text-shadow:
-      0 0 0.6px currentColor,
-      0 0 0.6px currentColor;
-    background-size:
-      100% 1.5px,
-      100% 1.5px;
+    opacity: 0.6;
+    background-size: 100% 1.5px;
   }
 }

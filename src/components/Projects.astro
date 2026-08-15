@@ -1,13 +1,15 @@
 ---
 // Add entries like:
-// { title: 'Name', description: 'One real sentence about what it does and why.',
-//   tech: 'TypeScript · Astro', github: 'https://github.com/nickleigh05/repo',
-//   live: '', status: 'in progress' }
+// { title: 'Name', tagline: 'One short line, editorial-style.',
+//   narrative: '2-3 sentences on what was built and what it taught you technically.',
+//   role: 'Solo project', tech: ['TypeScript', 'Astro'], accent: '--color-project-nexus',
+//   github: 'https://github.com/nickleigh05/repo', live: '', status: 'in progress' }
 interface Project {
   title: string
-  description: string
-  highlight?: string
-  tech: string
+  tagline: string
+  narrative: string
+  role: string
+  tech: string[]
   github?: string
   live?: string
   status?: string
@@ -16,38 +18,47 @@ interface Project {
 const projects: Project[] = [
   {
     title: 'Cloud Collar',
-    description:
-      'Employee productivity analytics built for privacy. YOLOv8 and ResNet18 run locally on a Raspberry Pi to track floor time and phone usage, forwarding only anonymized metrics to an AWS pipeline provisioned with Terraform.',
-    tech: 'python · terraform · aws · yolov8 · pytorch',
+    tagline: 'Employee productivity analytics, built for privacy.',
+    narrative:
+      'YOLOv8 and ResNet18 run locally on a Raspberry Pi to track floor time and phone usage, forwarding only anonymized metrics to an AWS pipeline. Provisioning the whole stack with Terraform taught me how to treat infrastructure as code instead of a pile of console clicks, and how to keep raw camera data off the network entirely.',
+    role: 'Solo project',
+    tech: ['Python', 'Terraform', 'AWS', 'YOLOv8', 'PyTorch'],
     github: 'https://github.com/nickleigh05/cloud-collar',
   },
   {
     title: 'NNFS',
-    description:
-      'A neural network built from scratch in plain Python. Layers, activations, and backpropagation with no frameworks, so every moving part is understood.',
-    tech: 'python · numpy',
+    tagline: 'A neural network, built from scratch, no frameworks.',
+    narrative:
+      'Layers, activations, and backpropagation implemented in plain Python and NumPy, with no PyTorch or TensorFlow to hide the math. Writing the backward pass by hand is what made gradient descent finally click, instead of just being a function I called.',
+    role: 'Solo project',
+    tech: ['Python', 'NumPy'],
     github: 'https://github.com/nickleigh05/NNFS',
   },
   {
     title: 'nicksnexus',
-    description:
-      'My personal portfolio website, dark glass floating over a live WebGL backdrop. But you’re already here!',
-    tech: 'typescript · astro · three.js',
+    tagline: 'This site: a live WebGL backdrop under a calmer surface.',
+    narrative:
+      'My personal portfolio, built on Astro with a Three.js background and a hand-rolled motion layer for scroll reveals and text effects. Building the design system myself — tokens, utilities, motion primitives — taught me how much restraint it takes to keep a page feeling calm rather than busy.',
+    role: 'Solo project',
+    tech: ['TypeScript', 'Astro', 'Three.js'],
     github: 'https://github.com/nickleigh05/nicksnexus',
   },
   {
     title: 'LeetCode',
-    description:
-      'My DSA grind, tracked in public. Solutions organized by topic and difficulty, curated problem lists from my own picks to Blind 75 and NeetCode 250, syntax references, and learning notes all in one place.',
-    tech: 'python',
+    tagline: 'The DSA grind, tracked in public.',
+    narrative:
+      'Solutions organized by topic and difficulty, with curated problem lists spanning my own picks, Blind 75, and NeetCode 250, plus syntax references and learning notes. Keeping it public forced consistency and turned pattern recognition into something I could point to, not just claim.',
+    role: 'Solo project',
+    tech: ['Python'],
     github: 'https://github.com/nickleigh05/LeetCode',
   },
   {
     title: 'MMA-Machine',
-    description:
-      'A mathematical MMA evolution engine where MuJoCo humanoid fighters learn to fight through PPO and league self play.',
-    highlight: 'mathematically solving MMA.',
-    tech: 'python · mujoco · rl',
+    tagline: 'Mathematically solving MMA, one league at a time.',
+    narrative:
+      'A mathematical MMA evolution engine where MuJoCo humanoid fighters learn to fight through PPO and league self-play. Getting stable training out of a sparse, adversarial reward signal is what pushed me deep into reinforcement learning theory instead of just running someone else’s tutorial.',
+    role: 'Solo project',
+    tech: ['Python', 'MuJoCo', 'Reinforcement Learning'],
     github: 'https://github.com/nickleigh05/MMA-Machine',
     status: 'in progress',
   },
@@ -56,58 +67,67 @@ const projects: Project[] = [
 
 {
   projects.length > 0 && (
-    <section id="projects" class="scroll-mt-28 pb-36" data-reveal-group>
+    <section id="projects" class="scroll-mt-28 pb-40" data-reveal-group>
       <p class="mb-3 font-mono text-xs tracking-[0.2em] text-accent uppercase" data-reveal>
         10 / projects
       </p>
-      <h2 class="mb-10 font-display text-4xl font-bold tracking-tight sm:text-5xl" data-reveal>
+      <h2 class="mb-16 font-display text-4xl font-bold tracking-tight sm:text-5xl" data-reveal>
         Things I've built.
       </h2>
-      <ul class="grid gap-6 sm:grid-cols-2">
-        {projects.map(({ title, description, highlight, tech, github, live, status }) => {
+      <div class="flex flex-col gap-24">
+        {projects.map(({ title, tagline, narrative, role, tech, github, live, status }) => {
           const href = live || github
-          const inner = (
-            <>
-              <h3 class="font-display text-2xl font-bold tracking-tight transition-colors duration-(--dur-micro) group-hover:text-accent">
-                {title}
-                {href && (
-                  <span
-                    class="ml-2 inline-block text-accent opacity-0 transition-all duration-(--dur-ui) ease-(--ease-out-expo) group-hover:translate-x-1 group-hover:opacity-100"
-                    aria-hidden="true"
-                  >
-                    →
-                  </span>
-                )}
-              </h3>
-              {status && (
-                <span class="mt-3 inline-block rounded-full border border-accent/40 px-2.5 py-0.5 font-mono text-[10px] tracking-[0.18em] text-accent-glow uppercase">
-                  {status}
-                </span>
-              )}
-              <p class="mt-3 leading-relaxed text-ink-soft">
-                {description}
-                {highlight && (
-                  <> <span class="text-neon">"{highlight}"</span></>
-                )}
-              </p>
-              <p class="mt-6 font-mono text-xs text-accent/80">{tech}</p>
-            </>
-          )
-          const cardClass =
-            'glass-bright group pointer-events-auto block h-full rounded-3xl p-8 transition-[border-color,box-shadow,background-color] duration-(--dur-ui) ease-(--ease-out-expo) hover:border-white/35 hover:bg-white/10 hover:shadow-[0_0_48px_rgb(124_58_237/0.3)]'
           return (
-            <li data-reveal data-tilt class="will-change-transform">
-              {href ? (
-                <a href={href} target="_blank" rel="noopener" class={cardClass}>
-                  {inner}
-                </a>
-              ) : (
-                <div class={cardClass}>{inner}</div>
-              )}
-            </li>
+            <article data-reveal class="overflow-hidden rounded-3xl border border-hairline">
+              <div class="flex flex-col justify-end gap-3 bg-void px-8 py-16 sm:px-12 sm:py-20">
+                <h3 class="font-display text-4xl font-bold tracking-tight text-white sm:text-5xl">
+                  {title}
+                  {href && (
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener"
+                      class="pointer-events-auto ml-3 inline-block align-middle text-[0.55em] text-white opacity-60 transition-opacity duration-(--dur-micro) hover:opacity-100"
+                      aria-label={`${title} on GitHub`}
+                    >
+                      →
+                    </a>
+                  )}
+                </h3>
+                <p class="max-w-xl font-sans text-lg text-white/70">{tagline}</p>
+              </div>
+
+              <div class="grid gap-8 bg-paper p-8 sm:grid-cols-[minmax(0,220px)_1fr] sm:gap-12 sm:p-12">
+                <div class="glass pointer-events-auto rounded-2xl p-5">
+                  <p class="font-mono text-[10px] tracking-[0.18em] text-ink-soft uppercase">
+                    Role
+                  </p>
+                  <p class="mt-1 text-sm text-ink">{role}</p>
+
+                  {status && (
+                    <span class="mt-4 inline-block rounded-full border border-hairline px-2.5 py-0.5 font-mono text-[10px] tracking-[0.18em] text-ink-soft uppercase">
+                      {status}
+                    </span>
+                  )}
+
+                  <p class="mt-4 font-mono text-[10px] tracking-[0.18em] text-ink-soft uppercase">
+                    Stack
+                  </p>
+                  <ul class="mt-2 flex flex-wrap gap-1.5">
+                    {tech.map((t) => (
+                      <li class="rounded-full border border-hairline px-2 py-0.5 font-mono text-[11px] text-ink-soft">
+                        {t}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <p class="font-sans leading-relaxed text-ink-soft">{narrative}</p>
+              </div>
+            </article>
           )
         })}
-      </ul>
+      </div>
     </section>
   )
 }
