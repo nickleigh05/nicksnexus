@@ -1,0 +1,125 @@
+---
+// The part of each billboard that belongs to that project alone.
+// Anything that moves or answers back is wired up in src/scripts/billboards.ts.
+import { solved } from '../data/leetcode'
+
+const { id } = Astro.props
+const problems = id === 'leetcode' ? await solved() : []
+
+// the fields the real uploader sends, from edge/uploader.py
+const upload = `{ "person_id": 2,
+  "on_floor_seconds": <b data-tick="1284">1284</b>,
+  "phone_sightings": 3,
+  "phone_seconds": 41,
+  "idle_seconds": 96 }`
+
+const diff = `<ins>+ if (AppConstants.platform === "linux") {
++   disableCurrent = true;
++ }</ins>
+  if (!disableCurrent) {`
+
+const colors = [
+  ['Red', '#ff0000'],
+  ['Orange', '#ff7b00'],
+  ['Yellow', '#ffee00'],
+  ['Green', '#00ff2a'],
+  ['Cyan', '#00f7ff'],
+  ['Blue', '#0a5cff'],
+  ['Purple', '#8000ff'],
+  ['Pink', '#ff00b3'],
+  ['White', '#ffffff'],
+]
+---
+
+{id === 'cloud-collar' && <pre class="code" set:html={upload} />}
+
+{
+  id === 'syntax-search' && (
+    <div class="search needs-script" data-search>
+      <input
+        type="text"
+        placeholder="Search Python"
+        aria-label="Search a few Python functions"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+      />
+      <ul aria-live="polite" />
+    </div>
+  )
+}
+
+{
+  id === 'mma-machine' && (
+    <dl class="tape">
+      <div>
+        <dt>Body</dt>
+        <dd>28 degrees of freedom</dd>
+      </div>
+      <div>
+        <dt>Senses</dt>
+        <dd>about 390 numbers a step</dd>
+      </div>
+      <div>
+        <dt>Controls</dt>
+        <dd>30 at once</dd>
+      </div>
+      <div>
+        <dt>Ranking</dt>
+        <dd>Elo, every generation</dd>
+      </div>
+    </dl>
+  )
+}
+
+{
+  id === 'rgb-widget' && (
+    <div class="lights needs-script" role="group" aria-label="Color of the lights">
+      {colors.map(([name, value]) => (
+        <button type="button" data-light={value} style={`--c:${value}`} aria-pressed="false">
+          <span class="sr">{name}</span>
+        </button>
+      ))}
+      <button type="button" class="rainbow" data-light="" aria-pressed="true">
+        <span class="sr">Rainbow</span>
+      </button>
+    </div>
+  )
+}
+
+{id === 'zen-browser' && <pre class="code" set:html={diff} />}
+
+{
+  id === 'nnfs' && (
+    <div class="network needs-script" data-network>
+      <output aria-live="polite" />
+      <label>
+        Weight size
+        <input type="range" min="-2" max="1" step="0.05" value="-2" />
+      </label>
+      <button type="button" class="link">
+        New weights
+      </button>
+    </div>
+  )
+}
+
+{
+  id === 'leetcode' && (
+    <p class="needs-script">
+      <button type="button" class="button plain" data-problems={problems.join(' ')}>
+        Open a random solution
+      </button>
+    </p>
+  )
+}
+
+{
+  id === 'nicksnexus' && (
+    <ul class="tries needs-world">
+      <li>Drag across the glass to cut it.</li>
+      <li>Touch the sword in the sky.</li>
+      <li>One of the blades by the entrance is still awake.</li>
+    </ul>
+  )
+}

@@ -1,12 +1,10 @@
 // @ts-check
 import { defineConfig } from 'astro/config'
-import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
-  site: 'https://nickleigh.github.io',
+  site: 'https://nickleigh05.github.io',
   base: '/nicksnexus',
   output: 'static',
-  vite: {
-    plugins: [tailwindcss()],
-  },
+  // the old about page now lives in a section of the front page
+  redirects: { '/about': '/nicksnexus/#off-the-clock' },
 })

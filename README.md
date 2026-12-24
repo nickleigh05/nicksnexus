@@ -1,36 +1,46 @@
 # nicksnexus
 
----
+My personal website: [nickleigh05.github.io/nicksnexus](https://nickleigh05.github.io/nicksnexus/)
 
-### Click here to see the website
+The page is a city of glass skyscrapers lying on their sides, after the inner world in Bleach where the wall is the floor. Every tower stands on the same city floor. You start near the roofs, and scrolling leaps from building to building on the way down. A project's windows light up to draw a picture of it. Drag across the glass to cut it.
 
-> ## --> [nickleigh05.github.io/nicksnexus](https://nickleigh05.github.io/nicksnexus/) <--
+The weather turns as you go. Rain starts after about 40 seconds, or sooner if you scroll ahead, and the streets flood until the last buildings are under water. Touch the sword in the sky to start or stop the rain. One of the blades by the entrance does something too, and so does typing its name.
 
----
+## How it works
 
-My personal website, created by me, Nicholas Leigh.
+- **Astro** renders the real page. Text, links and layout are ordinary HTML and CSS.
+- **Three.js** measures each `.panel` and builds a tower around it, so changing the text or CSS changes the building.
+- The HTML goes through the same camera with CSS 3D transforms, so text stays on its building.
+- Scrolling is native. The view holds at each building, then moves on, and drifts to the nearest one if you stop in between.
 
-A single page rendered over a live WebGL background: a simplex-noise blob with custom GLSL shaders drifts behind a glassmorphic UI, so the animation visibly warps through the frosted cards above it.
+| File                            | What it does                                                  |
+| ------------------------------- | ------------------------------------------------------------- |
+| `src/pages/index.astro`         | The words, and the list of projects                           |
+| `src/components/Extra.astro`    | The part of each billboard that belongs to one project alone  |
+| `src/scripts/billboards.ts`     | Makes those parts work: the search, the network, the swatches |
+| `src/scripts/page.ts`           | The menus and the copy button                                 |
+| `src/scripts/tower/main.ts`     | Scrolling, weather, colors and the frame loop                 |
+| `src/scripts/tower/view.ts`     | Window size, units and the types everything shares            |
+| `src/scripts/tower/stops.ts`    | Where each building is and which way it faces                 |
+| `src/scripts/tower/route.ts`    | Where the camera is for any scroll position                   |
+| `src/scripts/tower/city.ts`     | Builds the towers around the text and the camera's route      |
+| `src/scripts/tower/damage.ts`   | Where the blades, broken glass and slashes go                 |
+| `src/scripts/tower/scars.ts`    | What the blades, broken glass and slashes look like           |
+| `src/scripts/tower/pictures.ts` | The animated pictures, 36 by 24 windows each                  |
+| `src/scripts/tower/weather.ts`  | Rain, bubbles and the sword in the sky                        |
+| `src/scripts/tower/cut.ts`      | Cutting the glass                                             |
+| `src/scripts/tower/shaders.ts`  | The palettes and every material                               |
+| `src/data/`                     | The GitHub graph and the LeetCode count, read at build time   |
 
-## Stack
+To add a project, add it to `index.astro`, then give its `id` a place in `stops.ts`, a picture in `pictures.ts` and something of its own in `Extra.astro`. A screenshot is optional: put it in `public/media` and point `real` at it.
 
-- [Astro](https://astro.build) 6, static output, TypeScript strict
-- Tailwind CSS v4 — design tokens and custom utilities live in [`src/styles/global.css`](src/styles/global.css)
-- Three.js — hand-written vertex/fragment shaders, no materials borrowed
-- GSAP (ScrollTrigger + SplitText) for entrance and scroll motion
-- Type is Space Grotesk, Inter, and JetBrains Mono via Fontsource
+The towers all run along one axis, so `stops.ts` is a street plan: when you move a building, keep its footprint clear of the others and of the view of their signs. The screen is always nine units tall, whatever its size. Each place also sets how high the water is there and how stormy it is.
 
-## Architecture
+The GitHub graph and the number of LeetCode solutions update whenever the site is built. If GitHub can't be reached, the build uses the saved copies in `src/data`.
 
-The page is three stacked layers:
+With reduced motion turned on, the camera cuts instead of flying and everything holds still. Without WebGL, the page is a plain document.
 
-1. **Canvas** (`z-0`, fixed): [`src/scripts/webgl-bg.ts`](src/scripts/webgl-bg.ts) renders an icosahedron displaced by two octaves of simplex noise in the vertex shader, colored by noise height + fresnel rim in the fragment shader, plus a wireframe ghost shell and a drifting particle field.
-2. **UI overlay** (`z-10`, `pointer-events: none`): all page content. Interactive elements opt back in with `pointer-events: auto`, so the canvas shows through everywhere else.
-3. **Glass surfaces**: translucent fills with `backdrop-filter: blur` (the `glass` / `glass-bright` utilities), which is what makes the moving background smear under the cards.
-
-Motion is **no-motion-first**: CSS only hides elements when `prefers-reduced-motion: no-preference` holds, and [`src/scripts/motion.ts`](src/scripts/motion.ts) mirrors the same query before animating — reduced-motion visitors get a fully visible page and a single still frame of the background. If WebGL is unavailable, a CSS aurora gradient on `body` stands in.
-
-Performance guardrails: device pixel ratio capped at 2, lower geometry detail on small screens, and the render loop pauses while the tab is hidden.
+Type is [Big Shoulders](https://fonts.google.com/specimen/Big+Shoulders) and [Hanken Grotesk](https://fonts.google.com/specimen/Hanken+Grotesk), both under the SIL Open Font License.
 
 ## Develop
 
@@ -38,8 +48,8 @@ Performance guardrails: device pixel ratio capped at 2, lower geometry detail on
 npm install
 npm run dev      # localhost:4321/nicksnexus
 npm run build    # static build to ./dist
-npm run check    # astro check (types + a11y hints)
-npm run format   # prettier, incl. astro + tailwind plugins
+npm run check    # types
+npm run format   # prettier
 ```
 
-Deploys to GitHub Pages via `.github/workflows/deploy.yml` on push to `main`.
+Pushing to `main` deploys to GitHub Pages.

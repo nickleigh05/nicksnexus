@@ -1,20 +1,373 @@
 ---
+import Extra from '../components/Extra.astro'
 import Layout from '../layouts/Layout.astro'
-import Hero from '../components/Hero.astro'
-import Projects from '../components/Projects.astro'
-import Toolbox from '../components/Toolbox.astro'
-import Now from '../components/Now.astro'
+import { contributions } from '../data/contributions'
+import { solved } from '../data/leetcode'
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+const gh = 'https://github.com/nickleigh05'
+const linkedin = 'https://www.linkedin.com/in/-nicholas-leigh'
+const email = 'nickleigh05@gmail.com'
+const graph = await contributions()
+
+// Each `id` has a picture in src/scripts/tower/pictures.ts, a place in stops.ts, and something of
+// its own in src/components/Extra.astro.
+interface Project {
+  id: string
+  title: string
+  /** one line for the menu */
+  short: string
+  text: string
+  tech: string
+  links: [label: string, href: string][]
+  /** a screenshot that can take the place of the picture */
+  real?: { src: string; alt: string }
+}
+const projects: Project[] = [
+  {
+    id: 'cloud-collar',
+    title: 'Cloud Collar',
+    short: 'Private workplace analytics on AWS',
+    text: 'Measures how a workplace runs without knowing who works there. A camera on the floor gives each person an anonymous number, and recognizes them when they walk back in. The video never leaves the device. This is all the cloud ever sees:',
+    tech: 'Python, PyTorch, YOLOv8, AWS Lambda, DynamoDB, Terraform',
+    links: [
+      ['Watch the demo', `${gh}/cloud-collar#demo`],
+      ['View the code', `${gh}/cloud-collar`],
+    ],
+  },
+  {
+    id: 'syntax-search',
+    title: 'Syntax Search',
+    short: 'Offline docs, one keypress away',
+    text: 'Look something up without leaving your editor. One key opens a search over every symbol in your docs, with the page right beside it and no internet needed. Try “add” or “json du”:',
+    tech: 'Python, QML, Quickshell, Wayland',
+    links: [
+      ['See it in action', `${gh}/syntax_search#syntax-search`],
+      ['View the code', `${gh}/syntax_search`],
+    ],
+    real: {
+      src: 'syntax-search.webp',
+      alt: 'Syntax Search showing the documentation for json.dumps beside the search results',
+    },
+  },
+  {
+    id: 'mma-machine',
+    title: 'MMA-Machine',
+    short: 'Fighters that teach themselves',
+    text: 'Simulated humanoids that learn to fight by fighting older versions of themselves, in a league ranked by Elo. I wrote the reinforcement learning from scratch, down to the PPO training loop. It’s still in training.',
+    tech: 'Python, PyTorch, MuJoCo, Gymnasium',
+    // add ['View the code', `${gh}/MMA-Machine`] once the repository is public
+    links: [],
+  },
+  {
+    id: 'rgb-widget',
+    title: 'RGB + Display Widget',
+    short: 'PC lighting and cooler screen control',
+    text: 'One small panel for every light in my PC, and for the screen on its CPU cooler. Getting that screen to behave on Linux meant patching its open source driver. Pick a color:',
+    tech: 'QML, Python, Bash, systemd, OpenRGB',
+    links: [['View the code', `${gh}/hardwareControlWidget`]],
+    real: {
+      src: 'rgb-widget.webp',
+      alt: 'The lighting tab, with colors and effects, next to the display tab, with videos to play',
+    },
+  },
+  {
+    id: 'zen-browser',
+    title: 'Zen Browser',
+    short: 'A fix merged into an open source browser',
+    text: 'My first open source contribution. Icons were out of line on Linux, and my first fix did far more than it needed to. I reworked it with the maintainer in code review, and what shipped is three lines:',
+    tech: 'JavaScript, TypeScript',
+    links: [['View the merged commit', 'https://github.com/zen-browser/desktop/commit/274b9f9']],
+  },
+  {
+    id: 'nnfs',
+    title: 'NNFS',
+    short: 'A neural network from scratch',
+    text: 'The math inside a neural network, written by hand in NumPy. Here is its forward pass running in your browser. With tiny random weights it can only guess, a third for each answer. Make them bigger and it gets confident, but no smarter:',
+    tech: 'Python, NumPy, Flask',
+    links: [['View the code', `${gh}/NNFS`]],
+  },
+  {
+    id: 'leetcode',
+    title: 'LeetCode',
+    short: 'Algorithms practice, in public',
+    text: `${(await solved()).length} solutions and counting, kept in public with my study notes. The button picks one for you, so you don’t only see my favorites.`,
+    tech: 'Python',
+    links: [['View the code', `${gh}/LeetCode`]],
+  },
+  {
+    id: 'nicksnexus',
+    title: 'nicksnexus',
+    short: 'This site',
+    text: 'You’re standing in it. The city, the weather and the water are all drawn by code, with no models or textures, and the words are ordinary HTML seen through the same camera. Things to try:',
+    tech: 'TypeScript, Three.js, GLSL, Astro',
+    links: [['View the code', `${gh}/nicksnexus`]],
+  },
+]
 ---
 
 <Layout>
-  <Hero />
-  <div
-    class="h-[70vh]"
-    style="width: 100vw; margin-left: calc(50% - 50vw);"
-    data-hero-fade
-  >
-  </div>
-  <Projects />
-  <Toolbox />
-  <Now />
+  <canvas id="world" class="world" aria-hidden="true"></canvas>
+
+  <header class="bar">
+    <a class="bar-name" href="#top">Nick Leigh</a>
+    <nav aria-label="Main">
+      <div class="menu" data-menu>
+        <button
+          type="button"
+          aria-expanded="false"
+          aria-controls="menu-projects"
+          data-for={projects.map((p) => p.id).join(' ')}>Projects</button
+        >
+        <ul id="menu-projects" class="drop projects">
+          {
+            projects.map((p) => (
+              <li>
+                <a href={`#${p.id}`} data-for={p.id}>
+                  <canvas data-thumb={p.id} aria-hidden="true" />
+                  <span>
+                    <strong>{p.title}</strong>
+                    {p.short}
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <a href="#skills" data-for="skills">Skills</a>
+      <a href="#off-the-clock" data-for="off-the-clock">About</a>
+      <div class="menu" data-menu>
+        <button
+          type="button"
+          aria-expanded="false"
+          aria-controls="menu-contact"
+          data-for="github contact">Contact</button
+        >
+        <ul id="menu-contact" class="drop contact">
+          <li><a href={`mailto:${email}`}><strong>Email</strong>{email}</a></li>
+          <li>
+            <a href={gh} target="_blank" rel="noopener"><strong>GitHub</strong>nickleigh05</a>
+          </li>
+          <li>
+            <a href={linkedin} target="_blank" rel="noopener"
+              ><strong>LinkedIn</strong>-nicholas-leigh</a
+            >
+          </li>
+          <li>
+            <a href={`${base}/resume.pdf`} target="_blank" rel="noopener"
+              ><strong>Résumé</strong>Opens the PDF</a
+            >
+          </li>
+          <li><a href="#contact"><strong>Contact building</strong>Everything in one place</a></li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <button
+    type="button"
+    class="reach needs-world"
+    data-black-sword
+    aria-label="Draw the black sword"
+    aria-pressed="false"
+    hidden></button>
+  <button
+    type="button"
+    class="reach needs-world"
+    data-sword
+    aria-label="Touch the sword to start the rain"
+    hidden></button>
+
+  <main>
+    <section id="top" class="stop">
+      <p class="begin needs-world">Scroll to look down</p>
+    </section>
+
+    <section id="intro" class="stop">
+      <div class="panel intro">
+        <h1>Nick Leigh</h1>
+        <div class="intro-copy">
+          <p class="lead">
+            Computer science student at <span class="asu">Arizona State University</span>, building
+            machine learning and cloud projects.
+          </p>
+          <div>
+            <p>
+              I’m looking for an internship in spring, summer or fall 2027, before I graduate that
+              December.
+            </p>
+            <p class="actions">
+              <a class="button" href={`${base}/resume.pdf`} target="_blank" rel="noopener">Résumé</a
+              >
+              <a class="button plain" href={`mailto:${email}`}>Email me</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {
+      projects.map((p) => (
+        <section id={p.id} class="stop">
+          <div class="panel split">
+            <div class="screen">
+              {p.real && (
+                <figure id={`real-${p.id}`} class="real" hidden>
+                  <img src={`${base}/media/${p.real.src}`} alt={p.real.alt} loading="lazy" />
+                </figure>
+              )}
+            </div>
+            <div class="copy">
+              <h2>{p.title}</h2>
+              <p>{p.text}</p>
+              <Extra id={p.id} />
+              <p class="tech">
+                <span class="sr">Built with</span>
+                {p.tech}
+              </p>
+              {(p.links.length > 0 || p.real) && (
+                <p class="links">
+                  {p.links.map(([label, href]) => (
+                    <a class="link" href={href} target="_blank" rel="noopener">
+                      {label}
+                      <span class="sr">for {p.title}</span>
+                    </a>
+                  ))}
+                  {p.real && (
+                    <button
+                      type="button"
+                      class="link needs-world"
+                      data-real
+                      aria-expanded="false"
+                      aria-controls={`real-${p.id}`}
+                    >
+                      Show a screenshot
+                    </button>
+                  )}
+                </p>
+              )}
+            </div>
+          </div>
+        </section>
+      ))
+    }
+
+    <section id="skills" class="stop">
+      <div class="panel">
+        <h2>Skills</h2>
+        <dl class="facts wide">
+          <div>
+            <dt>Languages</dt>
+            <dd>Python, Java, C, C++, C#, TypeScript, JavaScript, SQL, QML</dd>
+          </div>
+          <div>
+            <dt>Machine learning</dt>
+            <dd>PyTorch, NumPy, OpenCV, YOLOv8, MuJoCo, Gymnasium</dd>
+          </div>
+          <div>
+            <dt>Cloud</dt>
+            <dd>AWS (Lambda, API Gateway, DynamoDB), Terraform, Linux, GitHub Actions</dd>
+          </div>
+          <div>
+            <dt>Learning now</dt>
+            <dd>
+              Cloud infrastructure, starting with the AWS Cloud Practitioner exam, and GPU
+              programming with ROCm
+            </dd>
+          </div>
+          <div>
+            <dt>School</dt>
+            <dd>
+              B.S. Computer Science, Arizona State University. 3.76 GPA, December 2027. Member of
+              SoDA, Hacker Devils and the Linux Users Group
+            </dd>
+          </div>
+          <div>
+            <dt>Teamwork</dt>
+            <dd>
+              Built a JavaFX discussion app on a five-person Scrum team. Shift lead at Black Rock
+              Coffee Bar since 2024
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="off-the-clock" class="stop">
+      <div class="panel split">
+        <div class="screen" aria-hidden="true"></div><div class="copy">
+          <h2>Off the clock</h2>
+          <dl class="facts wide">
+            <div>
+              <dt>My PC</dt>
+              <dd>It runs Arch Linux, and I enjoy the config files more than I should.</dd>
+            </div>
+            <div>
+              <dt>The gym</dt>
+              <dd>Lifting is the other thing I like building.</dd>
+            </div>
+            <div>
+              <dt>Money</dt>
+              <dd>
+                Stocks, credit cards and personal finance. I studied finance before I switched.
+              </dd>
+            </div>
+            <div>
+              <dt>Bleach</dt>
+              <dd>
+                The anime, not the cleaner. You’re standing in my favorite place in it.
+                <button type="button" class="link needs-world" data-bankai aria-pressed="false">
+                  Bankai
+                </button>
+              </dd>
+            </div>
+            <div>
+              <dt>Baseball</dt>
+              <dd>I grew up playing it.</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section id="github" class="stop" data-days={graph.days}>
+      <div class="note">
+        <h2>GitHub</h2>
+        <p>
+          {graph.total.toLocaleString('en-US')} contributions in the last year. Every floor of this tower
+          is a week, and every green window is a day I contributed.
+        </p>
+        <p>
+          <a class="link" href={gh} target="_blank" rel="noopener">Open my GitHub</a>
+        </p>
+        <p>Or meet me in a terminal: <code>npx nickleigh05</code></p>
+      </div>
+    </section>
+
+    <section id="contact" class="stop">
+      <div class="panel split">
+        <div class="screen" aria-hidden="true"></div><div class="copy">
+          <h2>Get in touch</h2>
+          <p>
+            If you’re hiring for 2027, or want to talk about any of this, email is the best way to
+            reach me.
+          </p>
+          <p class="email"><a class="link" href={`mailto:${email}`}>{email}</a></p>
+          <ul class="links">
+            <li><button type="button" class="link" data-copy={email}>Copy email</button></li>
+            <li><a class="link" href={linkedin} target="_blank" rel="noopener">LinkedIn</a></li>
+            <li><a class="link" href={gh} target="_blank" rel="noopener">GitHub</a></li>
+            <li>
+              <a class="link" href={`${base}/resume.pdf`} download="Nicholas-Leigh-Resume.pdf"
+                >Download résumé</a
+              >
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <button type="button" class="button mend" data-mend hidden>Mend the glass</button>
 </Layout>
